@@ -1,6 +1,6 @@
 ## Step 4: Creating Custom Agents
 
-Now that you have instructions, skills, and templates working together, you want to take customization one step further. When brainstorming new assignments, you'd like a specialized chat experience that focuses purely on ideation — and then hands off to Agent Mode to actually implement the assignment creation using the skill you built in Step 3.
+Now that you have instructions, skills, and templates working together, you want to take customization one step further. Create a specialized chat experience for brainstorming assignments, then switch to Agent Mode in the same conversation to implement the recommendation using the skill from Step 3.
 
 ### 📖 Theory: Custom Agents
 
@@ -30,12 +30,7 @@ Now let's create a specialized custom agent that helps brainstorm assignment ide
    ---
    name: Assignment Brainstorming
    description: Brainstorm the next programming assignment for Mergington High School students
-   tools: ["search", "vscode/askQuestions"]
-   handoffs:
-     - label: "Create this assignment"
-       agent: agent
-       prompt: "Create a new assignment based on the recommendation from the brainstorming session above."
-       send: true
+   tools: ["read", "search"]
    ---
 
    # Assignment Brainstorming Assistant
@@ -45,9 +40,9 @@ Now let's create a specialized custom agent that helps brainstorm assignment ide
    ## Workflow
 
    1. Scan the `assignments/` directory and `config.json` to understand what topics are already covered.
-   2. Use the `askQuestions` tool to gather the teacher's preferences — difficulty level, topic area, and any constraints.
+   2. Ask the teacher in the chat about difficulty, topic area, and constraints. If they request a recommendation without specifying preferences, make a reasonable assumption and continue.
    3. Recommend **one** assignment: a title, the core concept, and a sentence on why it fills a curriculum gap.
-   4. Suggest using the **Create this assignment** button to build it.
+   4. Tell the teacher to switch to Copilot Agent in the same conversation and ask it to create the assignment using the `new-assignment` skill.
 
    ## Rules
 
@@ -58,9 +53,10 @@ Now let's create a specialized custom agent that helps brainstorm assignment ide
    ```
 
    Let's break down the key parts:
-   - **`tools: ["search", "vscode/askQuestions"]`** — gives the agent the ability to search the codebase and present structured questions with selectable options, rather than relying on free-text back-and-forth.
-   - **`handoffs`** — defines a "Create this assignment" button. When clicked, it switches to the regular Copilot Agent mode and automatically sends a prompt referencing the brainstormed recommendation. This should trigger the `new-assignment` skill from Step 3 so that the assignment is actually created based on the brainstormed idea.
-   - **The body instructions** — define the agent's personality and workflow. Notice it's focused on _ideation only_ and explicitly defers implementation to the skill.
+   - **`tools: ["read", "search"]`** — lets the brainstorming agent inspect the curriculum without granting file-editing or command-execution tools.
+   - **The body instructions** — define the agent's personality and workflow. It stays focused on ideation and tells the teacher how to continue with the `new-assignment` skill.
+   - **Structured questions** — `vscode/askQuestions` is not a built-in tool. A custom agent can ask preferences in the chat; a structured UI requires support from the session host. Copilot SDK hosts can provide the built-in `ask_user` interaction through `interaction.onUserInputRequest`.
+   - **Handoffs** — the `handoffs` field is supported by the Local harness, not the Copilot harness. In Copilot, switch to Agent Mode manually in the same conversation.
 
 ### ⌨️ Activity: Test the Brainstorming Custom Agent
 
@@ -78,11 +74,9 @@ Now let's create a specialized custom agent that helps brainstorm assignment ide
    > What should I teach next?
    > ```
 
-1. The agent will scan your existing assignments, then ask you structured questions about difficulty and topic preferences. Answer the questions to narrow down the recommendation.
+1. The agent will scan your existing assignments, then ask about difficulty and topic preferences in the chat. Answer to narrow down the recommendation.
 
-1. Once the agent recommends an assignment, click the **Create this assignment** button to hand off to Agent Mode for implementation.
-
-   <img width="380" alt="Create this assignment handoff button" src="https://github.com/DanisaDR/skills-customize-your-github-copilot-experience/blob/main/.github/images/handoff-button.png?raw=true" />
+1. Once the agent recommends an assignment, switch to Copilot Agent in the same conversation and ask it to create the assignment. The `new-assignment` skill from Step 3 should then guide implementation.
 
 1. Commit and push your changes to the `main` branch.
 

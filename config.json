@@ -72,6 +72,20 @@
           "type": "python"
         }
       ]
+    },
+    {
+      "id": "fastapi-sqlalchemy-sqlite",
+      "title": "Persistent Data with SQLite and SQLAlchemy",
+      "description": "Extend FastAPI with SQLite and SQLAlchemy 2.0 to implement persistent CRUD operations.",
+      "path": "assignments/fastapi-sqlalchemy-sqlite",
+      "dueDate": "2026-12-15",
+      "attachments": [
+        {
+          "name": "Starter Code",
+          "file": "starter-code.py",
+          "type": "python"
+        }
+      ]
     }
   ]
 }
